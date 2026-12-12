@@ -93,11 +93,25 @@ export function App() {
           if (existingIds.has('demo-estrada-exemplo')) {
             await deleteSong('demo-estrada-exemplo');
           }
+          if (existingIds.has('cc-7')) {
+            await deleteSong('cc-7');
+          }
           finalSongs = await listSongs();
           if (!mounted) return;
         }
 
         let finalSetlists = loadedSetlists.sort((a, b) => a.createdAt - b.createdAt);
+        // Migrate old cc-7 id to cc-7-mashup inside existing setlists
+        for (let i = 0; i < finalSetlists.length; i++) {
+          if (finalSetlists[i].songIds.includes('cc-7')) {
+            const migrated: Setlist = {
+              ...finalSetlists[i],
+              songIds: finalSetlists[i].songIds.map((id) => (id === 'cc-7' ? 'cc-7-mashup' : id)),
+            };
+            await saveSetlist(migrated);
+            finalSetlists[i] = migrated;
+          }
+        }
         if (finalSetlists.length === 0 && bundled.length > 0) {
           const defaultList: Setlist = {
             id: 'setlist-repertorio-principal',
