@@ -123,9 +123,24 @@ export function App() {
           finalSetlists = [defaultList];
         }
 
+        // Ensure Sunday setlist exists
+        const sundayListId = 'setlist-culto-domingo';
+        const hasSundayList = finalSetlists.some((l) => l.id === sundayListId);
+        if (!hasSundayList) {
+          const sundayList: Setlist = {
+            id: sundayListId,
+            name: 'Culto Domingo',
+            songIds: ['cc-3', 'dom-1', 'dom-2', 'dom-3', 'dom-4', 'dom-5'],
+            createdAt: Date.now() + 1000,
+          };
+          await saveSetlist(sundayList);
+          finalSetlists = [...finalSetlists, sundayList];
+          setActiveSetlistId(sundayListId);
+        }
+
         setSongs(finalSongs);
         setSetlists(finalSetlists);
-        setActiveId(missing[0]?.id ?? finalSongs[0]?.id ?? null);
+        setActiveId(!hasSundayList ? 'cc-3' : missing[0]?.id ?? finalSongs[0]?.id ?? null);
       })
       .catch(() => {
         showToast('Erro ao carregar repertório local.');
