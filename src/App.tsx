@@ -785,35 +785,40 @@ export function App() {
             </button>
 
             {activeSong ? (
-              <div className="now-playing">
-                <h1>
-                  {(() => {
-                    const pos = filteredSongs.findIndex((s) => s.id === activeSong.id);
-                    const prefix = pos >= 0 ? `${pos + 1}. ` : '';
-                    return `${prefix}${cleanTitle(activeSong.title)}`;
-                  })()}
-                </h1>
-                <div className="now-playing-sub">
-                  {activeSong.artist && <span>{activeSong.artist}</span>}
-                  {displayedKey && (
-                    <span className="badge-key">
-                      Tom: {displayedKey}
-                      {activeSong.transpose !== 0
-                        ? ` (${activeSong.transpose > 0 ? '+' : ''}${activeSong.transpose})`
-                        : ''}
-                    </span>
-                  )}
-                  {penta1 && (
-                    <span
-                      className="badge-penta"
-                      title={`Desenho 1 da Pentatônica na corda Mizona (6ª guitarra/violão, 4ª baixo): ${penta1.fretLabel} (${penta1.minorRoot})`}
-                    >
-                      Penta 1: {penta1.fretLabel} ({penta1.minorRoot})
-                    </span>
-                  )}
-                  {activeSong.capo ? <span className="badge-capo">Capo {activeSong.capo}</span> : null}
+              <>
+                <div className="now-playing">
+                  <h1>
+                    {(() => {
+                      const pos = filteredSongs.findIndex((s) => s.id === activeSong.id);
+                      const prefix = pos >= 0 ? `${pos + 1}. ` : '';
+                      return `${prefix}${cleanTitle(activeSong.title)}`;
+                    })()}
+                  </h1>
+                  <div className="now-playing-sub">
+                    {activeSong.artist && <span>{activeSong.artist}</span>}
+                    {displayedKey && (
+                      <span className="badge-key">
+                        Tom: {displayedKey}
+                        {activeSong.transpose !== 0
+                          ? ` (${activeSong.transpose > 0 ? '+' : ''}${activeSong.transpose})`
+                          : ''}
+                      </span>
+                    )}
+                    {activeSong.capo ? <span className="badge-capo">Capo {activeSong.capo}</span> : null}
+                  </div>
                 </div>
-              </div>
+                {penta1 && (
+                  <div
+                    className="badge-penta"
+                    title={`Desenho 1 da Pentatônica na corda Mizona (6ª guitarra/violão, 4ª baixo): ${penta1.fretLabel} (${penta1.minorRoot})`}
+                  >
+                    <span className="penta-label">PENTA 1</span>
+                    <span className="penta-value">
+                      {penta1.fretLabel} ({penta1.minorRoot})
+                    </span>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="now-playing">
                 <h1>Nenhuma música selecionada</h1>

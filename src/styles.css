@@ -330,14 +330,30 @@ body,
 }
 
 .badge-penta {
-  background: #102a1f;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: #0d281c;
   color: #4ade80;
-  border: 1px solid #1f5c40;
-  padding: 1px 8px;
-  border-radius: 6px;
+  border: 2px solid #22c55e;
+  padding: 5px 14px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  line-height: 1.1;
+}
+
+.penta-label {
+  font-size: 13px;
   font-weight: 800;
-  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #86efac;
+}
+
+.penta-value {
+  font-size: 20px;
+  font-weight: 900;
   letter-spacing: 0.02em;
+  color: #4ade80;
 }
 
 .badge-capo {
