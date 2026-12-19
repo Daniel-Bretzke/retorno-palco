@@ -27,7 +27,7 @@ import { ChordStageViewer } from './components/ChordStageViewer';
 import { PdfStageViewer } from './components/PdfStageViewer';
 import { SetlistSongsModal } from './components/SetlistSongsModal';
 import { SongModal } from './components/SongModal';
-import { expandChordPro, transposeChord } from './lib/chords';
+import { detectFirstChord, expandChordPro, getPenta1Info, transposeChord } from './lib/chords';
 import {
   createBundledRepertorio,
   deleteSetlist,
@@ -524,10 +524,18 @@ export function App() {
   };
 
   const displayedKey = useMemo(() => {
-    if (!activeSong?.key) return null;
-    if (!activeSong.transpose) return activeSong.key;
-    return transposeChord(activeSong.key, activeSong.transpose);
+    if (!activeSong) return null;
+    const baseKey =
+      activeSong.key || (activeSong.type === 'chord' && activeSong.content ? detectFirstChord(activeSong.content) : null);
+    if (!baseKey) return null;
+    if (!activeSong.transpose) return baseKey;
+    return transposeChord(baseKey, activeSong.transpose);
   }, [activeSong]);
+
+  const penta1 = useMemo(() => {
+    if (!displayedKey) return null;
+    return getPenta1Info(displayedKey);
+  }, [displayedKey]);
 
   const pageLabel = useMemo(() => {
     if (activeSong?.type === 'pdf' && settings.pdfTwoUp) {
@@ -768,6 +776,14 @@ export function App() {
                       {activeSong.transpose !== 0
                         ? ` (${activeSong.transpose > 0 ? '+' : ''}${activeSong.transpose})`
                         : ''}
+                    </span>
+                  )}
+                  {penta1 && (
+                    <span
+                      className="badge-penta"
+                      title={`Desenho 1 da Pentatônica na corda Mizona (6ª guitarra/violão, 4ª baixo): ${penta1.fretLabel} (${penta1.minorRoot})`}
+                    >
+                      Penta 1: {penta1.fretLabel} ({penta1.minorRoot})
                     </span>
                   )}
                   {activeSong.capo ? <span className="badge-capo">Capo {activeSong.capo}</span> : null}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   expandChordPro,
+  getPenta1Info,
   isChordLine,
   paginateBlocks,
   parseSongToBlocks,
@@ -91,5 +92,14 @@ describe('chords engine', () => {
     const pages = paginateBlocks(blocks, 8, 2);
     expect(pages.length).toBe(2);
     expect(pages[0].length).toBe(2);
+  });
+
+  it('computes Penta 1 fret on low E string for major and minor keys', () => {
+    expect(getPenta1Info('B')).toEqual({ minorRoot: 'G#m', fret: 4, fretLabel: 'Casa 4' });
+    expect(getPenta1Info('Gm')).toEqual({ minorRoot: 'Gm', fret: 3, fretLabel: 'Casa 3' });
+    expect(getPenta1Info('D')).toEqual({ minorRoot: 'Bm', fret: 7, fretLabel: 'Casa 7' });
+    expect(getPenta1Info('F')).toEqual({ minorRoot: 'Dm', fret: 10, fretLabel: 'Casa 10' });
+    expect(getPenta1Info('C')).toEqual({ minorRoot: 'Am', fret: 5, fretLabel: 'Casa 5' });
+    expect(getPenta1Info('G')).toEqual({ minorRoot: 'Em', fret: 12, fretLabel: 'Casa 12 (ou 0)' });
   });
 });

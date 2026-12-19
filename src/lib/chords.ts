@@ -88,6 +88,59 @@ export function transposeChord(chord: string, semitones: number, preferFlats = f
   return `${prefix}${newRoot}${suffix}${newBass}${trailing}`;
 }
 
+export interface Penta1Info {
+  minorRoot: string; // e.g., "G#m", "Am", "Gm"
+  fret: number; // 1..12 on low E string (6th guitar / 4th bass)
+  fretLabel: string; // e.g., "Casa 4" or "Casa 12 (ou 0)"
+}
+
+/**
+ * Calculates where Pentatonic Shape 1 (Penta 1 / Desenho 1) starts on the low E string
+ * (6th string on guitar/acoustic, 4th string on bass) for any major or minor key.
+ * - Minor key (e.g. Gm): root is G -> fret 3.
+ * - Major key (e.g. B): relative minor is G#m (-3 semitones) -> fret 4.
+ */
+export function getPenta1Info(key: string): Penta1Info | null {
+  const trimmed = key.trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/^([A-G](?:#|b)?)(m(?!aj))?/);
+  if (!match) return null;
+
+  const root = match[1];
+  const isMinor = Boolean(match[2]);
+  const rootIdx = NOTE_TO_INDEX[root];
+  if (rootIdx === undefined) return null;
+
+  const minorIdx = isMinor ? rootIdx : (rootIdx + 9) % 12; // -3 semitones = +9 mod 12
+  // Low E string open = E (index 4). Fret = (minorIdx - 4 + 12) % 12
+  const rawFret = (minorIdx - 4 + 12) % 12;
+  const fret = rawFret === 0 ? 12 : rawFret;
+  const preferFlats = root.includes('b') || (!isMinor && (root === 'F' || root === 'Bb' || root === 'Eb' || root === 'Ab'));
+  const minorNote = preferFlats ? FLAT_NOTES[minorIdx] : SHARP_NOTES[minorIdx];
+  const fretLabel = rawFret === 0 ? 'Casa 12 (ou 0)' : `Casa ${fret}`;
+
+  return {
+    minorRoot: `${minorNote}m`,
+    fret,
+    fretLabel,
+  };
+}
+
+export function detectFirstChord(rawContent: string): string | null {
+  const { body } = expandChordPro(rawContent);
+  for (const line of body.split('\n')) {
+    if (isChordLine(line)) {
+      const tokens = line.trim().split(/\s+/);
+      for (const tok of tokens) {
+        if (isChordToken(tok)) {
+          return tok.replace(/^[(\[]+|[)\],.;:]+$/g, '');
+        }
+      }
+    }
+  }
+  return null;
+}
+
 export function transposeChordLine(line: string, semitones: number, preferFlats = false): string {
   if (semitones === 0) return line;
   // Preserve spacing between chords as closely as possible
