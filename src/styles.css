@@ -331,7 +331,7 @@ body,
 
 .badge-penta {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   background: #0d281c;
   color: #4ade80;
@@ -339,18 +339,18 @@ body,
   padding: 5px 14px;
   border-radius: 10px;
   flex-shrink: 0;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .penta-label {
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: #86efac;
 }
 
 .penta-value {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #4ade80;

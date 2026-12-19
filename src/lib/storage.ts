@@ -137,13 +137,13 @@ export function saveSettings(settings: StageSettings): void {
 export function createBundledRepertorio(): SongMeta[] {
   const baseTime = Date.now();
   const fallbackKeys: Record<string, string> = {
-    'cc-1': 'B',
+    'cc-1': 'G',
     'cc-2': 'Gm',
     'cc-3': 'D',
     'cc-4': 'F',
     'cc-5': 'C',
-    'cc-6': '',
-    'cc-7': 'C',
+    'cc-6': 'F#m',
+    'cc-7-mashup': 'C',
   };
   return repertorioData.map((item, idx) => ({
     id: item.id,
@@ -152,7 +152,7 @@ export function createBundledRepertorio(): SongMeta[] {
     type: 'chord' as const,
     key: item.key || fallbackKeys[item.id] || undefined,
     capo: 0,
-    transpose: 0,
+    transpose: (item as { transpose?: number }).transpose ?? 0,
     content: item.content,
     createdAt: baseTime - idx * 1000,
     updatedAt: baseTime - idx * 1000,
