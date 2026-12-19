@@ -173,6 +173,8 @@ export function App() {
     [songs, activeId]
   );
 
+  const cleanTitle = (t: string) => t.replace(/^\d+\.\s*/, '');
+
   // Load PDF blob when active song is PDF
   useEffect(() => {
     let cancelled = false;
@@ -708,7 +710,9 @@ export function App() {
                   {song.type === 'pdf' ? <FileText size={16} /> : <Music size={16} />}
                 </div>
                 <div className="song-item-info">
-                  <div className="song-item-title">{song.title}</div>
+                  <div className="song-item-title">
+                    <span className="song-order-num">{idx + 1}.</span> {cleanTitle(song.title)}
+                  </div>
                   <div className="song-item-meta">
                     <span>{song.artist || (song.type === 'pdf' ? 'PDF' : 'Sem artista')}</span>
                     {song.key && <span className="meta-chip">{song.key}</span>}
@@ -782,7 +786,13 @@ export function App() {
 
             {activeSong ? (
               <div className="now-playing">
-                <h1>{activeSong.title}</h1>
+                <h1>
+                  {(() => {
+                    const pos = filteredSongs.findIndex((s) => s.id === activeSong.id);
+                    const prefix = pos >= 0 ? `${pos + 1}. ` : '';
+                    return `${prefix}${cleanTitle(activeSong.title)}`;
+                  })()}
+                </h1>
                 <div className="now-playing-sub">
                   {activeSong.artist && <span>{activeSong.artist}</span>}
                   {displayedKey && (

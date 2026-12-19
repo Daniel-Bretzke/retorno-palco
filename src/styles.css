@@ -212,6 +212,12 @@ body,
   text-overflow: ellipsis;
 }
 
+.song-order-num {
+  color: var(--chord-color);
+  font-weight: 800;
+  margin-right: 3px;
+}
+
 .song-item-meta {
   display: flex;
   align-items: center;
