@@ -402,6 +402,29 @@ body,
   color: var(--chord-color);
 }
 
+.scope-btn {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: none;
+  border-right: 1px solid var(--border);
+  padding: 6px 9px;
+  border-radius: 6px 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.scope-btn:hover {
+  color: var(--text-main);
+}
+
+.scope-btn.active-song {
+  background: #2b210d;
+  color: var(--chord-color);
+}
+
 .metric-label {
   font-size: 12px;
   color: var(--text-muted);

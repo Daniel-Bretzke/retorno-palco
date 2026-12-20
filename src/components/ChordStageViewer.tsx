@@ -6,6 +6,7 @@ interface ChordStageViewerProps {
   content: string;
   transpose: number;
   pageIndex: number;
+  songFontSize?: number;
   settings: StageSettings;
   onPageCountChange: (count: number) => void;
 }
@@ -16,6 +17,7 @@ export function ChordStageViewer({
   content,
   transpose,
   pageIndex,
+  songFontSize,
   settings,
   onPageCountChange,
 }: ChordStageViewerProps) {
@@ -46,8 +48,9 @@ export function ChordStageViewer({
   const colWidth = Math.max(260, (size.width - colGap) / settings.columns - 12);
 
   // Base font size used for pagination:
-  // When autoFit is ON, use the maximum width-filling size (up to 38px) so every page is big and readable.
+  // Per-song override takes priority; otherwise use global autoFit or global fontSize.
   const baseFontSize = useMemo(() => {
+    if (songFontSize !== undefined) return songFontSize;
     if (!settings.autoFit) return settings.fontSize;
 
     let maxChars = 28;
@@ -61,7 +64,7 @@ export function ChordStageViewer({
 
     const maxByWidth = Math.floor(colWidth / (Math.min(maxChars, 52) * 0.6));
     return Math.max(20, Math.min(38, maxByWidth));
-  }, [settings.autoFit, settings.fontSize, colWidth, blocks]);
+  }, [songFontSize, settings.autoFit, settings.fontSize, colWidth, blocks]);
 
   const maxLinesPerColumn = Math.max(6, Math.floor((size.height - 16) / (baseFontSize * LINE_HEIGHT)));
 
@@ -79,6 +82,7 @@ export function ChordStageViewer({
   // Per-page auto-fit: stretch font size to the absolute maximum that fits
   // BOTH columns of the current page without vertical or horizontal overflow.
   const renderFontSize = useMemo(() => {
+    if (songFontSize !== undefined) return songFontSize;
     if (!settings.autoFit) return settings.fontSize;
 
     let maxColLines = 1;
@@ -104,7 +108,7 @@ export function ChordStageViewer({
     const fitHeight = Math.floor((size.height - 16) / (maxColLines * LINE_HEIGHT));
     const fitWidth = Math.floor(colWidth / (maxColChars * 0.6));
     return Math.max(18, Math.min(54, fitHeight, fitWidth));
-  }, [settings.autoFit, settings.fontSize, currentPage, size.height, colWidth]);
+  }, [songFontSize, settings.autoFit, settings.fontSize, currentPage, size.height, colWidth]);
 
   return (
     <div

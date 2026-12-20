@@ -8,6 +8,7 @@ export interface SongMeta {
   key?: string;
   capo?: number;
   transpose: number; // semitones (-11 to +11), used for chord songs
+  fontSize?: number; // optional per-song font size override (px); undefined = use global setting
   content?: string; // raw chord/lyrics text, used for chord songs
   pdfFileName?: string;
   pdfPageCount?: number;

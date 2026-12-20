@@ -53,6 +53,7 @@ export function App() {
   const [totalPages, setTotalPages] = useState(1);
 
   const [settings, setSettings] = useState<StageSettings>(() => loadSettings());
+  const [fontScope, setFontScope] = useState<'global' | 'song'>('global');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [search, setSearch] = useState('');
@@ -248,6 +249,66 @@ export function App() {
     setPageIndex(0);
   }, []);
 
+  // Automatically reflect whether the active song has an individual font size override
+  useEffect(() => {
+    if (activeSong?.fontSize !== undefined) {
+      setFontScope('song');
+    } else {
+      setFontScope('global');
+    }
+  }, [activeSong?.id, activeSong?.fontSize]);
+
+  const handleAdjustFontSize = useCallback(
+    async (delta: number) => {
+      if (fontScope === 'song' && activeSong && activeSong.type === 'chord') {
+        const current = activeSong.fontSize ?? settings.fontSize;
+        const nextSize = Math.max(16, Math.min(54, current + delta));
+        const updated: SongMeta = {
+          ...activeSong,
+          fontSize: nextSize,
+          updatedAt: Date.now(),
+        };
+        await saveSong(updated);
+        setSongs((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+        return;
+      }
+      setSettings((s) => ({
+        ...s,
+        autoFit: false,
+        fontSize: Math.max(16, Math.min(54, s.fontSize + delta)),
+      }));
+    },
+    [fontScope, activeSong, settings.fontSize]
+  );
+
+  const handleToggleFontScope = useCallback(async () => {
+    if (!activeSong || activeSong.type !== 'chord') return;
+    if (fontScope === 'global') {
+      // Switch to individual per-song size, initializing with current global fontSize
+      const initialSize = activeSong.fontSize ?? settings.fontSize;
+      const updated: SongMeta = {
+        ...activeSong,
+        fontSize: initialSize,
+        updatedAt: Date.now(),
+      };
+      await saveSong(updated);
+      setSongs((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setFontScope('song');
+      showToast(`Tamanho individual ativado para "${cleanTitle(activeSong.title)}".`);
+    } else {
+      // Clear per-song override and return to global size
+      const updated: SongMeta = {
+        ...activeSong,
+        fontSize: undefined,
+        updatedAt: Date.now(),
+      };
+      await saveSong(updated);
+      setSongs((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setFontScope('global');
+      showToast('Voltando ao tamanho global para esta música.');
+    }
+  }, [activeSong, fontScope, settings.fontSize, showToast]);
+
   const goRelativeSong = useCallback(
     (delta: number) => {
       if (filteredSongs.length === 0) return;
@@ -330,10 +391,10 @@ export function App() {
         goRelativeSong(-1);
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
-        setSettings((s) => ({ ...s, autoFit: false, fontSize: Math.min(48, s.fontSize + 2) }));
+        handleAdjustFontSize(2);
       } else if (e.key === '-') {
         e.preventDefault();
-        setSettings((s) => ({ ...s, autoFit: false, fontSize: Math.max(16, s.fontSize - 2) }));
+        handleAdjustFontSize(-2);
       } else if (e.key === '1') {
         if (activeSong?.type === 'pdf') {
           setSettings((s) => ({ ...s, pdfTwoUp: false }));
@@ -361,6 +422,7 @@ export function App() {
     toggleFullscreen,
     effectiveScreens,
     activeSong?.type,
+    handleAdjustFontSize,
   ]);
 
   const handleSaveChordSong = async (data: {
@@ -862,38 +924,45 @@ export function App() {
                   </button>
                 </div>
 
-                <div className="control-group" title="Tamanho da letra (+ / -) ou clique no centro para Máximo automático">
+                <div
+                  className="control-group"
+                  title="Tamanho da letra (+ / -). Alterne entre Global (todas) e Só esta (cifra atual)."
+                >
+                  <button
+                    type="button"
+                    className={`scope-btn ${fontScope === 'song' ? 'active-song' : ''}`}
+                    title={
+                      fontScope === 'song'
+                        ? 'Tamanho individual ativo — clique para voltar ao Global'
+                        : 'Tamanho global — clique para definir tamanho individual só desta música'
+                    }
+                    onClick={handleToggleFontScope}
+                  >
+                    {fontScope === 'song' ? 'Só esta' : 'Global'}
+                  </button>
                   <button
                     type="button"
                     className="icon-btn"
-                    onClick={() =>
-                      setSettings((s) => ({
-                        ...s,
-                        autoFit: false,
-                        fontSize: Math.max(16, s.fontSize - 2),
-                      }))
-                    }
+                    onClick={() => handleAdjustFontSize(-2)}
                   >
                     A-
                   </button>
-                  <button
-                    type="button"
-                    className={`text-btn ${settings.autoFit ? 'active-toggle' : ''}`}
-                    title="Alternar tamanho máximo automático"
-                    onClick={() => setSettings((s) => ({ ...s, autoFit: !s.autoFit }))}
-                  >
-                    {settings.autoFit ? 'Máx' : `${settings.fontSize}`}
-                  </button>
+                  {fontScope === 'song' ? (
+                    <span className="metric-label">{activeSong.fontSize ?? settings.fontSize}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`text-btn ${settings.autoFit ? 'active-toggle' : ''}`}
+                      title="Alternar tamanho máximo automático global"
+                      onClick={() => setSettings((s) => ({ ...s, autoFit: !s.autoFit }))}
+                    >
+                      {settings.autoFit ? 'Máx' : `${settings.fontSize}`}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="icon-btn"
-                    onClick={() =>
-                      setSettings((s) => ({
-                        ...s,
-                        autoFit: false,
-                        fontSize: Math.min(48, s.fontSize + 2),
-                      }))
-                    }
+                    onClick={() => handleAdjustFontSize(2)}
                   >
                     A+
                   </button>
@@ -984,6 +1053,7 @@ export function App() {
               content={activeSong.content ?? ''}
               transpose={activeSong.transpose}
               pageIndex={pageIndex}
+              songFontSize={activeSong.fontSize}
               settings={settings}
               onPageCountChange={setTotalPages}
             />
