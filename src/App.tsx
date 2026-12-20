@@ -54,7 +54,12 @@ export function App() {
 
   const [settings, setSettings] = useState<StageSettings>(() => loadSettings());
   const [fontScope, setFontScope] = useState<'global' | 'song'>('global');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isPortrait, setIsPortrait] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth
+  );
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(
+    () => typeof window === 'undefined' || window.innerWidth >= 900
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'chord' | 'pdf'>('all');
@@ -65,6 +70,20 @@ export function App() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const lastPageTapRef = useRef<number>(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Track screen orientation (portrait = 1 page, landscape = 2 pages)
+  useEffect(() => {
+    const updateOrientation = () => {
+      setIsPortrait(window.innerHeight > window.innerWidth);
+    };
+    window.addEventListener('resize', updateOrientation);
+    window.addEventListener('orientationchange', updateOrientation);
+    return () => {
+      window.removeEventListener('resize', updateOrientation);
+      window.removeEventListener('orientationchange', updateOrientation);
+    };
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setStatusMessage(msg);
@@ -203,13 +222,17 @@ export function App() {
     };
   }, [activeSong]);
 
+  // Portrait (phone/tablet upright) forces 1 page at a time; landscape uses 2 pages side-by-side
+  const effectiveColumns: 1 | 2 = isPortrait ? 1 : settings.columns;
+  const effectivePdfTwoUp = isPortrait ? false : settings.pdfTwoUp;
+
   // Effective number of navigable screens (for PDF twoUp mode, 2 PDF pages = 1 screen)
   const effectiveScreens = useMemo(() => {
-    if (activeSong?.type === 'pdf' && settings.pdfTwoUp) {
+    if (activeSong?.type === 'pdf' && effectivePdfTwoUp) {
       return Math.max(1, Math.ceil(totalPages / 2));
     }
     return Math.max(1, totalPages);
-  }, [activeSong?.type, settings.pdfTwoUp, totalPages]);
+  }, [activeSong?.type, effectivePdfTwoUp, totalPages]);
 
   // Clamp pageIndex when effectiveScreens shrinks
   useEffect(() => {
@@ -247,6 +270,9 @@ export function App() {
   const selectSong = useCallback((id: string) => {
     setActiveId(id);
     setPageIndex(0);
+    if (typeof window !== 'undefined' && window.innerWidth < 900) {
+      setSidebarOpen(false);
+    }
   }, []);
 
   // Automatically reflect whether the active song has an individual font size override
@@ -629,13 +655,13 @@ export function App() {
   }, [displayedKey, activeSong?.capo]);
 
   const pageLabel = useMemo(() => {
-    if (activeSong?.type === 'pdf' && settings.pdfTwoUp) {
+    if (activeSong?.type === 'pdf' && effectivePdfTwoUp) {
       const p1 = pageIndex * 2 + 1;
       const p2 = Math.min(totalPages, p1 + 1);
       return p2 > p1 ? `PÁGS ${p1}-${p2} / ${totalPages}` : `PÁG ${p1} / ${totalPages}`;
     }
     return `PÁG ${pageIndex + 1} / ${effectiveScreens}`;
-  }, [activeSong?.type, settings.pdfTwoUp, pageIndex, totalPages, effectiveScreens]);
+  }, [activeSong?.type, effectivePdfTwoUp, pageIndex, totalPages, effectiveScreens]);
 
   return (
     <div
@@ -1035,7 +1061,25 @@ export function App() {
           </div>
         </header>
 
-        <section className="stage-viewport">
+        <section
+          className="stage-viewport"
+          onTouchStart={(e) => {
+            if (e.touches.length === 1) {
+              touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStartRef.current;
+            touchStartRef.current = null;
+            if (!start || e.changedTouches.length !== 1) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              if (dx < 0) goNextPage();
+              else goPrevPage();
+            }
+          }}
+        >
           {!activeSong ? (
             <div className="stage-empty">
               <p>Arraste um arquivo PDF, .txt ou .cho para cá, ou clique em "Nova cifra".</p>
@@ -1044,7 +1088,7 @@ export function App() {
             <PdfStageViewer
               pdfBlob={activePdfBlob}
               pageIndex={pageIndex}
-              twoUp={settings.pdfTwoUp}
+              twoUp={effectivePdfTwoUp}
               invert={settings.pdfInvert}
               onPageCountChange={setTotalPages}
             />
@@ -1054,7 +1098,7 @@ export function App() {
               transpose={activeSong.transpose}
               pageIndex={pageIndex}
               songFontSize={activeSong.fontSize}
-              settings={settings}
+              settings={{ ...settings, columns: effectiveColumns }}
               onPageCountChange={setTotalPages}
             />
           )}

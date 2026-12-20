@@ -891,3 +891,62 @@ body,
   font-size: 12px;
   color: var(--text-muted);
 }
+
+/* Mobile & Tablet responsive layout */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: min(84vw, 320px);
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.7);
+  }
+
+  .stage-topbar {
+    height: auto;
+    min-height: 52px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topbar-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge-penta {
+    padding: 4px 10px;
+  }
+
+  .penta-label,
+  .penta-value {
+    font-size: 15px;
+  }
+
+  .stage-viewport {
+    padding: 10px 14px;
+  }
+
+  .stage-footer {
+    height: 54px;
+    padding: 0 12px;
+  }
+
+  .nav-page-btn {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-page-btn span {
+    display: none;
+  }
+
+  .btn-fullscreen span {
+    display: none;
+  }
+}
