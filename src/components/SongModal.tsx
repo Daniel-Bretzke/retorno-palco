@@ -91,13 +91,12 @@ export function SongModal({ initial, onClose, onSave }: SongModalProps) {
             </label>
           </div>
 
-          <label className="form-field">
+          <label className="form-field editor-field">
             <span>
               Cifra e letra (cole do Cifra Club, .txt ou ChordPro — use <code>---</code> numa linha
               sozinha para forçar quebra de página)
             </span>
             <textarea
-              rows={14}
               spellCheck={false}
               placeholder={`[Intro]\nG   D/F#   Em7   C9\n\n[Verso 1]\nG           D/F#\nCole sua cifra aqui...`}
               value={content}
