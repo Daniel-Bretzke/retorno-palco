@@ -100,6 +100,14 @@ export function App() {
           if (!mounted) return;
         }
 
+        // Fix legacy cc-1 key ('B' -> 'G' to match actual Cifra Club chords)
+        const cc1 = finalSongs.find((s) => s.id === 'cc-1' && s.key === 'B');
+        if (cc1) {
+          await saveSong({ ...cc1, key: 'G' });
+          finalSongs = await listSongs();
+          if (!mounted) return;
+        }
+
         let finalSetlists = loadedSetlists.sort((a, b) => a.createdAt - b.createdAt);
         // Migrate old cc-7 id to cc-7-mashup inside existing setlists
         for (let i = 0; i < finalSetlists.length; i++) {
@@ -551,8 +559,12 @@ export function App() {
 
   const penta1 = useMemo(() => {
     if (!displayedKey) return null;
-    return getPenta1Info(displayedKey);
-  }, [displayedKey]);
+    const soundingKey =
+      activeSong?.capo && activeSong.capo > 0
+        ? transposeChord(displayedKey, activeSong.capo)
+        : displayedKey;
+    return getPenta1Info(soundingKey);
+  }, [displayedKey, activeSong?.capo]);
 
   const pageLabel = useMemo(() => {
     if (activeSong?.type === 'pdf' && settings.pdfTwoUp) {
@@ -715,7 +727,11 @@ export function App() {
                   </div>
                   <div className="song-item-meta">
                     <span>{song.artist || (song.type === 'pdf' ? 'PDF' : 'Sem artista')}</span>
-                    {song.key && <span className="meta-chip">{song.key}</span>}
+                    {song.key && (
+                      <span className="meta-chip">
+                        {song.transpose ? transposeChord(song.key, song.transpose) : song.key}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="song-item-controls" onClick={(e) => e.stopPropagation()}>
