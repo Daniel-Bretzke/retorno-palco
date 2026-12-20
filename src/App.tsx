@@ -364,9 +364,22 @@ export function App() {
   }, [pageIndex, effectiveScreens, goRelativeSong, showToast]);
 
   const goPrevPage = useCallback(() => {
-    lastPageTapRef.current = 0;
-    setPageIndex((prev) => Math.max(prev - 1, 0));
-  }, []);
+    if (pageIndex > 0) {
+      lastPageTapRef.current = 0;
+      setPageIndex((prev) => Math.max(prev - 1, 0));
+      return;
+    }
+
+    // On the first page: double-tap quickly (<= 650ms) goes back to the previous song
+    const now = Date.now();
+    if (now - lastPageTapRef.current <= 650) {
+      lastPageTapRef.current = 0;
+      goRelativeSong(-1);
+    } else {
+      lastPageTapRef.current = now;
+      showToast('Primeira página — aperte novamente rápido para a música anterior');
+    }
+  }, [pageIndex, goRelativeSong, showToast]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -694,6 +707,9 @@ export function App() {
       />
 
       {sidebarOpen && (
+        <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+      )}
+      {sidebarOpen && (
         <aside className="sidebar">
           <div className="sidebar-brand">
             <div className="brand-title">
@@ -701,6 +717,14 @@ export function App() {
               <span>Retorno de Palco</span>
             </div>
             <span className="brand-badge">OFFLINE</span>
+            <button
+              type="button"
+              className="icon-btn sidebar-close"
+              title="Fechar repertório"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <X size={20} />
+            </button>
           </div>
 
           <div className="sidebar-actions">
@@ -1048,17 +1072,17 @@ export function App() {
                 </button>
               </>
             )}
-
-            <button
-              type="button"
-              className="btn-fullscreen"
-              title="Tela cheia (F)"
-              onClick={toggleFullscreen}
-            >
-              {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-              <span>{isFullscreen ? 'Sair' : 'Tela cheia'}</span>
-            </button>
           </div>
+
+          <button
+            type="button"
+            className="btn-fullscreen"
+            title="Tela cheia (F)"
+            onClick={toggleFullscreen}
+          >
+            {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            <span>{isFullscreen ? 'Sair' : 'Tela cheia'}</span>
+          </button>
         </header>
 
         <section
@@ -1108,11 +1132,13 @@ export function App() {
           <button
             type="button"
             className="nav-page-btn"
-            disabled={pageIndex === 0}
+            disabled={pageIndex === 0 && filteredSongs.length <= 1}
             onClick={goPrevPage}
           >
             <ChevronLeft size={22} />
-            <span>Página anterior</span>
+            <span>
+              {pageIndex === 0 && filteredSongs.length > 1 ? 'Música anterior (2x)' : 'Página anterior'}
+            </span>
           </button>
 
           <div className="page-indicator-wrap">

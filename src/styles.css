@@ -893,6 +893,14 @@ body,
 }
 
 /* Mobile & Tablet responsive layout */
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-close {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .sidebar {
     position: fixed;
@@ -904,39 +912,105 @@ body,
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.7);
   }
 
-  .stage-topbar {
-    height: auto;
-    min-height: 52px;
-    padding: 8px 12px;
-    flex-wrap: wrap;
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .sidebar-brand {
     gap: 8px;
   }
 
-  .topbar-controls {
+  /* Slim two-row top bar: row 1 = menu + title + penta + fullscreen, row 2 = scrolling controls */
+  .stage-topbar {
+    height: auto;
+    min-height: 0;
+    padding: 4px 8px;
     flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 6px;
+  }
+
+  .topbar-left {
+    flex: 1;
+    min-width: 0;
     gap: 6px;
   }
 
+  .now-playing h1 {
+    font-size: 14px;
+  }
+
+  .now-playing-sub {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .topbar-controls {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .topbar-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar-controls > * {
+    flex-shrink: 0;
+  }
+
+  .icon-btn,
+  .text-btn,
+  .scope-btn {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
   .badge-penta {
-    padding: 4px 10px;
+    padding: 2px 8px;
+    border-width: 1px;
+    border-radius: 7px;
+    gap: 5px;
   }
 
   .penta-label,
   .penta-value {
-    font-size: 15px;
+    font-size: 12px;
+  }
+
+  .btn-fullscreen {
+    padding: 6px 9px;
+    flex-shrink: 0;
   }
 
   .stage-viewport {
-    padding: 10px 14px;
+    padding: 8px 12px;
   }
 
   .stage-footer {
-    height: 54px;
-    padding: 0 12px;
+    height: 48px;
+    padding: 0 10px;
   }
 
   .nav-page-btn {
-    padding: 8px 12px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .page-indicator {
     font-size: 13px;
   }
 }
