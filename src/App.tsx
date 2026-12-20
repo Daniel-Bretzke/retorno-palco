@@ -13,6 +13,8 @@ import {
   Minus,
   Music,
   PanelLeft,
+  PanelBottomClose,
+  PanelBottomOpen,
   Plus,
   Search,
   Square,
@@ -61,6 +63,25 @@ export function App() {
     () => typeof window === 'undefined' || window.innerWidth >= 900
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('retorno-palco-footer');
+      if (saved !== null) return saved === '1';
+    } catch {
+      // ignore storage errors
+    }
+    return typeof window === 'undefined' || window.innerWidth >= 900;
+  });
+  const [sidebarDragX, setSidebarDragX] = useState(0);
+  const sidebarTouchRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('retorno-palco-footer', footerVisible ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  }, [footerVisible]);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'chord' | 'pdf'>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -710,7 +731,47 @@ export function App() {
         <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
       )}
       {sidebarOpen && (
-        <aside className="sidebar">
+        <aside
+          className="sidebar"
+          style={
+            sidebarDragX < 0
+              ? { transform: `translateX(${sidebarDragX}px)`, transition: 'none' }
+              : undefined
+          }
+          onTouchStart={(e) => {
+            if (e.touches.length !== 1) return;
+            sidebarTouchRef.current = {
+              x: e.touches[0].clientX,
+              y: e.touches[0].clientY,
+              active: false,
+            };
+          }}
+          onTouchMove={(e) => {
+            const start = sidebarTouchRef.current;
+            if (!start || e.touches.length !== 1) return;
+            const dx = e.touches[0].clientX - start.x;
+            const dy = e.touches[0].clientY - start.y;
+            if (!start.active) {
+              if (dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                start.active = true;
+              } else {
+                return;
+              }
+            }
+            setSidebarDragX(Math.min(0, dx));
+          }}
+          onTouchEnd={() => {
+            const start = sidebarTouchRef.current;
+            sidebarTouchRef.current = null;
+            const shouldClose = start?.active && sidebarDragX < -70;
+            setSidebarDragX(0);
+            if (shouldClose) setSidebarOpen(false);
+          }}
+          onTouchCancel={() => {
+            sidebarTouchRef.current = null;
+            setSidebarDragX(0);
+          }}
+        >
           <div className="sidebar-brand">
             <div className="brand-title">
               <Music size={20} />
@@ -1076,6 +1137,15 @@ export function App() {
 
           <button
             type="button"
+            className="icon-btn footer-toggle"
+            title={footerVisible ? 'Esconder botões de baixo (mais espaço)' : 'Mostrar botões de baixo'}
+            onClick={() => setFooterVisible((v) => !v)}
+          >
+            {footerVisible ? <PanelBottomClose size={19} /> : <PanelBottomOpen size={19} />}
+          </button>
+
+          <button
+            type="button"
             className="btn-fullscreen"
             title="Tela cheia (F)"
             onClick={toggleFullscreen}
@@ -1128,6 +1198,7 @@ export function App() {
           )}
         </section>
 
+        {footerVisible ? (
         <footer className="stage-footer">
           <button
             type="button"
@@ -1170,6 +1241,17 @@ export function App() {
             <ChevronRight size={22} />
           </button>
         </footer>
+        ) : (
+          <button
+            type="button"
+            className="footer-reveal"
+            title="Mostrar botões de baixo"
+            onClick={() => setFooterVisible(true)}
+          >
+            <span>{pageLabel}</span>
+            <PanelBottomOpen size={16} />
+          </button>
+        )}
       </main>
 
       {modalOpen && (

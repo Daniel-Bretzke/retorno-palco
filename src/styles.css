@@ -901,6 +901,30 @@ body,
   display: none;
 }
 
+.footer-toggle {
+  flex-shrink: 0;
+}
+
+.footer-reveal {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(17, 21, 29, 0.82);
+  color: var(--chord-color);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
 @media (max-width: 900px) {
   .sidebar {
     position: fixed;
